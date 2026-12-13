@@ -55,6 +55,13 @@ orchestration = [
     "dagster-postgres>=0.25,<1",
     "dagster-spark>=0.25,<1",
 ]
+orchestration-airflow = [
+    # Airflow 3.x orchestration layer (SW#379 Dagster->Airflow migration).
+    # Runs ALONGSIDE the Dagster layer during the strangler migration.
+    # See socialwarehouse/orchestration_airflow/. Targets StoreMinder's
+    # existing Airflow 3.x (KubernetesExecutor) for first-class Assets.
+    "apache-airflow>=3,<4",
+]
 full = [
     "socialwarehouse[spark,analysis,orchestration]",
     "polars>=1.0",

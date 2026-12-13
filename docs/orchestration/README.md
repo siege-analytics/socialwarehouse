@@ -85,6 +85,15 @@ dagster job execute -m socialwarehouse.orchestration -j geo_refresh
 | `socialwarehouse/orchestration/schedules.py` | `geo_nightly_schedule`, `geo_refresh_job` |
 | `socialwarehouse/orchestration/sensors.py` | `bronze_addresses_sensor` |
 
+## Airflow migration (SW#379)
+
+A Dagster → **Airflow 3.x** migration is underway as a parallel-run
+(strangler) effort. The Airflow counterpart lives in
+`socialwarehouse.orchestration_airflow` and runs **alongside** this
+Dagster layer — no cutover yet. See
+[`airflow-migration.md`](airflow-migration.md) for the construct
+mapping and the Phase 1 resource/config port.
+
 ## Tests
 
 ```bash

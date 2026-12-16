@@ -14,11 +14,11 @@ authors = [
 ]
 
 dependencies = [
-    # INTERIM pin to the SU#2160/#2161 feature branch (reporting HTML renderer +
-    # CSV/XLSX export + Argument.links + font helper) so SW builds/tests against
-    # the engine it consumes. Re-pin to a develop/release commit once that SU PR
-    # merges (https://github.com/siege-analytics/siege_utilities/pull/2161).
-    "siege-utilities[geo,reporting] @ git+https://github.com/siege-analytics/siege_utilities@8a40aaab94b0079c63c3e527003fca0df9571cc1",
+    # Pinned to the siege develop HEAD that merged SU#2161 (reporting HTML
+    # renderer + CSV/XLSX export + Argument.links + font helper), the engine the
+    # reports app consumes. [reporting] also pulls openpyxl for xlsx export.
+    # Advance to a tagged siege release when one is cut.
+    "siege-utilities[geo,reporting] @ git+https://github.com/siege-analytics/siege_utilities@9514005be14169f7afd859206d1b7b96656cd58b",
     "Django>=5.2,<6",
     "djangorestframework>=3.16",
     "djangorestframework-gis>=1.0",

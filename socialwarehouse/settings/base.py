@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "socialwarehouse.demographic",
     "socialwarehouse.economic",
     "socialwarehouse.civic",
+    "socialwarehouse.reports",
 ]
 
 MIDDLEWARE = [

@@ -14,10 +14,11 @@ authors = [
 ]
 
 dependencies = [
-    # Pinned to v3.23.0 + the siege_geo migration-0006 fix (see
-    # docker/python-computation/requirements.txt for the rationale). Revert to a
-    # released version constraint once siege_utilities ships the fix.
-    "siege-utilities[geo] @ git+https://github.com/siege-analytics/siege_utilities@d77c54c8af49b7fe2e6448bbc455fa0d5cc5fa97",
+    # Pinned to the siege develop HEAD that merged SU#2161 (reporting HTML
+    # renderer + CSV/XLSX export + Argument.links + font helper), the engine the
+    # reports app consumes. [reporting] also pulls openpyxl for xlsx export.
+    # Advance to a tagged siege release when one is cut.
+    "siege-utilities[geo,reporting] @ git+https://github.com/siege-analytics/siege_utilities@9514005be14169f7afd859206d1b7b96656cd58b",
     "Django>=5.2,<6",
     "djangorestframework>=3.16",
     "djangorestframework-gis>=1.0",

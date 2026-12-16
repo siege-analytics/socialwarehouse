@@ -7,7 +7,7 @@
 # engine the reports app consumes. The [reporting] extra now also pulls openpyxl
 # (xlsx export). Re-pin to a develop/release commit once that SU PR merges:
 # https://github.com/siege-analytics/siege_utilities/pull/2161
-siege-utilities[geo,reporting] @ git+https://github.com/siege-analytics/siege_utilities@45d916df64aa75bb1a6cea14d5c78a281636768b
+siege-utilities[geo,reporting] @ git+https://github.com/siege-analytics/siege_utilities@873103b70859972c9704827d7756fa6850dc7583
 # Cap below Django 6: the warehouse is authored for Django 5.2; an unpinned
 # >=5.2 floated to 6.0.x. Lift the cap once a 6.x migration is done deliberately.
 Django>=5.2,<6

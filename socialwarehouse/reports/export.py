@@ -74,6 +74,8 @@ def render_report_html(spec: ReportSpec, chart_format: str = "png") -> str:
         prepared_by=spec.prepared_by or None,
         source_note=spec.source_note or None,
         chart_format=chart_format,
+        executive_summary=spec.executive_summary,
+        glossary=spec.glossary,
     )
 
 

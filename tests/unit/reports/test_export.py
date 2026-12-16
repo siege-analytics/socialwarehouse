@@ -64,6 +64,35 @@ def test_pdf_export_returns_pdf_bytes():
     assert data[:4] == b"%PDF"
 
 
+def test_html_executive_summary_and_glossary_rendered():
+    from socialwarehouse.reports.spec import ReportSpec, TableType, make_argument
+    import pandas as pd
+
+    arg = make_argument("Sec", "narr", pd.DataFrame({"a": [1]}), TableType.SINGLE_RESPONSE)
+    spec = ReportSpec(
+        title="T",
+        arguments=[arg],
+        executive_summary="Winner is A.",
+        glossary=[("Footfall", "visitors counted")],
+    )
+    html = render_report_html(spec)
+    assert 'class="exec-summary"' in html and "Winner is A." in html
+    assert 'class="glossary"' in html and "Footfall" in html
+
+
+def test_make_argument_caption_and_honesty_tag_rendered():
+    from socialwarehouse.reports.spec import ReportSpec, TableType, make_argument
+    import pandas as pd
+
+    arg = make_argument(
+        "Decision", "pick A", pd.DataFrame({"a": [1]}), TableType.SINGLE_RESPONSE,
+        caption="Fig 1.", honesty_tag="VERDICT",
+    )
+    assert arg.caption == "Fig 1." and arg.honesty_tag == "VERDICT"
+    html = render_report_html(ReportSpec(title="T", arguments=[arg]))
+    assert "honesty-tag tag-verdict" in html and "Fig 1." in html
+
+
 def test_unknown_format_raises():
     with pytest.raises(ValueError):
         export(sample_spec(), "json")

@@ -55,10 +55,14 @@ def make_argument(
     base_note: Optional[str] = None,
     source_note: Optional[str] = None,
     links: Optional[List[EntityRef]] = None,
+    caption: Optional[str] = None,
+    honesty_tag: Optional[str] = None,
 ) -> Argument:
     """Build a siege ``Argument`` with optional ``EntityRef`` links attached.
 
     Links are converted to siege ``ReportLink`` objects on ``Argument.links``.
+    ``caption`` and ``honesty_tag`` (MEASURED/PROXY/PLANNED/VERDICT) feed the
+    deck-idiom styling in the siege HTML renderer.
     """
     report_links = [ref.to_report_link() for ref in links] if links else None
     return Argument(
@@ -70,6 +74,8 @@ def make_argument(
         base_note=base_note,
         source_note=source_note,
         links=report_links,
+        caption=caption,
+        honesty_tag=honesty_tag,
     )
 
 
@@ -84,3 +90,6 @@ class ReportSpec:
     prepared_by: str = ""
     source_note: str = ""
     theme: Any = None
+    # Deck-idiom report-level slots (consumed by the siege HTML renderer).
+    executive_summary: Optional[str] = None
+    glossary: Optional[List[Any]] = None

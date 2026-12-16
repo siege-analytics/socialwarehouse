@@ -18,7 +18,7 @@ dependencies = [
     # CSV/XLSX export + Argument.links + font helper) so SW builds/tests against
     # the engine it consumes. Re-pin to a develop/release commit once that SU PR
     # merges (https://github.com/siege-analytics/siege_utilities/pull/2161).
-    "siege-utilities[geo,reporting] @ git+https://github.com/siege-analytics/siege_utilities@45d916df64aa75bb1a6cea14d5c78a281636768b",
+    "siege-utilities[geo,reporting] @ git+https://github.com/siege-analytics/siege_utilities@873103b70859972c9704827d7756fa6850dc7583",
     "Django>=5.2,<6",
     "djangorestframework>=3.16",
     "djangorestframework-gis>=1.0",

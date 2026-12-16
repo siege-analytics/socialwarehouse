@@ -2,12 +2,12 @@
 # The socialwarehouse + swh packages are installed via `pip install -e .` at runtime
 # (since the repo is volume-mounted at /opt/social_warehouse/).
 
-# siege-utilities pinned to a hotfix on the v3.23.0 release point: v3.23.0 +
-# the siege_geo migration-0006 fix (0006 re-added RedistrictingPlan.state that
-# 0005 already adds, crashing a fresh `migrate` with DuplicateColumn). The
-# unpinned >=3.17.2 floated to 3.23.0 and broke CI. Revert to a released
-# version constraint once siege_utilities cuts a release containing the fix.
-siege-utilities[geo,reporting] @ git+https://github.com/siege-analytics/siege_utilities@26216c79e1c33c1fa46e86549e0368cd18e76631
+# INTERIM pin to the SU#2160/#2161 feature branch (reporting HTML renderer +
+# CSV/XLSX export + Argument.links + font helper) so SW builds/tests against the
+# engine the reports app consumes. The [reporting] extra now also pulls openpyxl
+# (xlsx export). Re-pin to a develop/release commit once that SU PR merges:
+# https://github.com/siege-analytics/siege_utilities/pull/2161
+siege-utilities[geo,reporting] @ git+https://github.com/siege-analytics/siege_utilities@45d916df64aa75bb1a6cea14d5c78a281636768b
 # Cap below Django 6: the warehouse is authored for Django 5.2; an unpinned
 # >=5.2 floated to 6.0.x. Lift the cap once a 6.x migration is done deliberately.
 Django>=5.2,<6

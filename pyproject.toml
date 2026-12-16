@@ -14,10 +14,11 @@ authors = [
 ]
 
 dependencies = [
-    # Pinned to v3.23.0 + the siege_geo migration-0006 fix (see
-    # docker/python-computation/requirements.txt for the rationale). Revert to a
-    # released version constraint once siege_utilities ships the fix.
-    "siege-utilities[geo,reporting] @ git+https://github.com/siege-analytics/siege_utilities@d77c54c8af49b7fe2e6448bbc455fa0d5cc5fa97",
+    # INTERIM pin to the SU#2160/#2161 feature branch (reporting HTML renderer +
+    # CSV/XLSX export + Argument.links + font helper) so SW builds/tests against
+    # the engine it consumes. Re-pin to a develop/release commit once that SU PR
+    # merges (https://github.com/siege-analytics/siege_utilities/pull/2161).
+    "siege-utilities[geo,reporting] @ git+https://github.com/siege-analytics/siege_utilities@26216c79e1c33c1fa46e86549e0368cd18e76631",
     "Django>=5.2,<6",
     "djangorestframework>=3.16",
     "djangorestframework-gis>=1.0",
@@ -32,9 +33,6 @@ dependencies = [
     "psycopg2-binary>=2.9",
     "sqlalchemy>=2.0",
     "geopy>=2.4",
-    # Reports framework (SW#382): xlsx export. siege's reporting extra supplies
-    # reportlab (pdf) + matplotlib (charts) but not openpyxl.
-    "openpyxl>=3.1",
 ]
 
 [project.optional-dependencies]

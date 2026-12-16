@@ -1,20 +1,19 @@
-"""Reusable report framework (SW#382).
+"""Reports app — thin Django glue over the siege_utilities reporting engine.
 
-A thin, generic web-app serving layer on top of the ``siege_utilities``
-reporting engine. It does not own data or declare ORM models; it renders
-records the warehouse already produced into branded HTML and exportable
-documents (CSV / XLSX / PDF, with PPTX / IDML stubbed for a fast-follow).
+The reusable engine (HTML rendering, CSV/XLSX export, `Argument.links`, font
+registration) lives upstream in ``siege_utilities.reporting`` (SU#2160/#2161).
+This app is only the web-app layer on top of it:
 
-The public surface is:
+* :mod:`socialwarehouse.reports.spec` — ``EntityRef`` + ``ReportSpec`` that map
+  StoreMinder/warehouse concepts onto siege ``Argument`` + ``ReportLink``.
+* :mod:`socialwarehouse.reports.export` — ``export(spec, fmt)`` dispatcher that
+  calls the siege engine functions.
+* :mod:`socialwarehouse.reports.views` — ``ReportView`` (operator-gated),
+  rendering HTML via ``siege_utilities.reporting.render_html_report``.
 
-* :mod:`socialwarehouse.reports.spec` — ``EntityRef``, ``ReportItem``,
-  ``ReportSpec`` (wrapping siege ``Argument`` / ``Chain`` / ``TableType``).
-* :mod:`socialwarehouse.reports.export` — ``export(spec, fmt)`` dispatcher.
-* :mod:`socialwarehouse.reports.views` — ``ReportView`` (class-based HTML).
-
-First downstream consumer: StoreMinder's Daily Operational Report
-(storeminder-ai/storeminder#3966, epic #3893). Built generic, not
-StoreMinder-specific.
+It owns no data and declares no ORM models (no migrations), honoring
+warehouse-first / web-app-last. First downstream consumer: StoreMinder's Daily
+Operational Report (storeminder-ai/storeminder#3966, epic #3893).
 """
 
 default_app_config = "socialwarehouse.reports.apps.ReportsConfig"

@@ -132,6 +132,7 @@ FIXTURE = Path(__file__).resolve().parents[4] / "fixtures" / "ts_sample.csv"
 def spark(tmp_path_factory):
     import os
     warehouse_root = tmp_path_factory.mktemp("warehouse-scores")
+    _prev_warehouse_root = os.environ.get("SW_WAREHOUSE_ROOT")
     os.environ["SW_WAREHOUSE_ROOT"] = f"file://{warehouse_root}"
 
     from pyspark.sql import SparkSession
@@ -148,6 +149,14 @@ def spark(tmp_path_factory):
     )
     yield session
     session.stop()
+    # SW#380 test-isolation: SW_WAREHOUSE_ROOT is process-global; a
+    # module-scoped fixture that set it without restoring leaked the
+    # temp path to every later test (order-dependent flakiness in the
+    # [spark] lane). Restore the prior value (or unset).
+    if _prev_warehouse_root is None:
+        os.environ.pop("SW_WAREHOUSE_ROOT", None)
+    else:
+        os.environ["SW_WAREHOUSE_ROOT"] = _prev_warehouse_root
 
 
 class TestExtractScoresEndToEnd:

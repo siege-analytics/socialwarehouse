@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from dagster import (
     AssetKey,
+    DefaultSensorStatus,
     RunRequest,
     SensorEvaluationContext,
     SensorResult,
@@ -28,8 +29,14 @@ BRONZE_ADDRESSES_KEY = AssetKey(["warehouse", "bronze", "addresses_raw"])
 @sensor(
     job=geo_refresh_job,
     name="bronze_addresses_arrival",
-    description="Trigger geo_refresh when bronze.addresses_raw has new data since the last run.",
+    description=(
+        "Trigger geo_refresh when bronze.addresses_raw has new data since the last run. "
+        "DISABLED (SW#387): geo_refresh materializes into PostGIS non-idempotently "
+        "(append-only), so auto-triggering it duplicates rows. Re-enable once "
+        "postgis_materialization_asset is idempotent."
+    ),
     minimum_interval_seconds=300,  # check every 5 minutes
+    default_status=DefaultSensorStatus.STOPPED,
 )
 def bronze_addresses_sensor(context: SensorEvaluationContext) -> SensorResult:
     """Sensor: kick geo_refresh when bronze.addresses_raw Delta table commits.
@@ -171,4 +178,10 @@ def tier_advancement_sensor(context: SensorEvaluationContext) -> SensorResult:
         return SensorResult(skip_reason=SkipReason(f"probe failed: {exc}"))
 
 
-all_sensors = [bronze_addresses_sensor, replication_lag_sensor, tier_advancement_sensor]
+# SW#387 stopgap: bronze_addresses_sensor is DE-REGISTERED (not in this list) so it
+# cannot auto-trigger the non-idempotent geo_refresh -> PostGIS materialization and
+# accumulate duplicate rows. The two observability-only sensors below never request a
+# run (they only record/skip), so they stay registered. Re-add bronze_addresses_sensor
+# here once postgis_materialization_asset is idempotent (SW#387). The sensor also
+# carries default_status=STOPPED so re-registering it won't silently auto-start.
+all_sensors = [replication_lag_sensor, tier_advancement_sensor]

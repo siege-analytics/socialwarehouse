@@ -41,6 +41,8 @@ from dagster import (
     asset,
 )
 
+from socialwarehouse.warehouse.materialization_metrics import compute_load_parity
+
 
 def _key_for(layer: str, table: str) -> AssetKey:
     """Asset key = ('warehouse', '<layer>', '<table>'); mirrors Delta layout."""
@@ -196,6 +198,12 @@ def postgis_materialization_asset(
         django_model = _resolve_django_model(target_django_app_label, target_django_model_name)
         table_name = django_model._meta.db_table
 
+        # SW#387: measure parity as the DELTA in the target row count across
+        # this load, not the whole-table COUNT(*). The target may already hold
+        # rows (a prior load, or rows the app wrote in place), so comparing the
+        # source count against the whole table reported a false mismatch.
+        target_rows_before = _count_postgis_rows(table_name, postgis_resource)
+
         use_copy = row_count > copy_threshold
         write_method = "copy" if use_copy else "to_sql"
         context.log.info(
@@ -218,13 +226,19 @@ def postgis_materialization_asset(
         t_total = t_write - t_start
         context.log.info("PostGIS write complete: %.1fs total", t_total)
 
-        target_row_count = _count_postgis_rows(table_name, postgis_resource)
+        target_rows_after = _count_postgis_rows(table_name, postgis_resource)
+        rows_inserted, is_parity = compute_load_parity(
+            row_count, target_rows_before, target_rows_after
+        )
         _record_materialization(
             asset_key=f"{source_layer}/{source_table}",
             source_tier=source_layer,
             target_table=table_name,
             source_row_count=row_count,
-            target_row_count=target_row_count,
+            # target_row_count records the rows THIS load added (the delta),
+            # so it is comparable to source_row_count (SW#387).
+            target_row_count=rows_inserted,
+            is_parity=is_parity,
             duration_seconds=round(t_total, 2),
             dagster_run_id=context.run_id,
         )
@@ -234,8 +248,9 @@ def postgis_materialization_asset(
                 "source_path": source_path,
                 "target_table": table_name,
                 "row_count": row_count,
-                "target_row_count": target_row_count,
-                "is_parity": row_count == target_row_count,
+                "rows_inserted": rows_inserted,
+                "target_table_total": target_rows_after,
+                "is_parity": is_parity,
                 "write_method": write_method,
                 "copy_threshold": copy_threshold,
                 "timing_spark_read_s": round(t_spark - t_start, 2),
@@ -277,6 +292,7 @@ def _record_materialization(
     target_table: str,
     source_row_count: int,
     target_row_count: int,
+    is_parity: bool,
     duration_seconds: float,
     dagster_run_id: str,
 ) -> None:
@@ -293,7 +309,9 @@ def _record_materialization(
             target_table=target_table,
             source_row_count=source_row_count,
             target_row_count=target_row_count,
-            is_parity=(source_row_count == target_row_count),
+            # SW#387: is_parity is computed by the caller from the target
+            # row-count DELTA across the load, not source == whole-table.
+            is_parity=is_parity,
             duration_seconds=duration_seconds,
             dagster_run_id=dagster_run_id,
         )

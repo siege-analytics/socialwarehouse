@@ -26,8 +26,11 @@ without copying the wiring boilerplate:
 from __future__ import annotations
 
 import io
+import logging
 import time
 from typing import Callable, Iterable, Optional
+
+logger = logging.getLogger(__name__)
 
 from dagster import (
     AssetExecutionContext,
@@ -295,4 +298,16 @@ def _record_materialization(
             dagster_run_id=dagster_run_id,
         )
     except Exception:
-        pass
+        # Recording the materialization audit row must never break a
+        # pipeline that already wrote its data. But swallowing the error
+        # silently hid a real observability gap (the row-count parity
+        # signal just vanished). Log it instead of a bare pass so a
+        # failed/missing MaterializationRecord is diagnosable. (SW#380
+        # exception-swallowing hygiene; same lane as asset_factories:210,
+        # which already logs its write failures via context.log.)
+        logger.warning(
+            "failed to record MaterializationRecord for asset_key=%s target_table=%s",
+            asset_key,
+            target_table,
+            exc_info=True,
+        )
